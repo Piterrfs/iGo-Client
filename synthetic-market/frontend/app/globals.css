@@ -1,0 +1,14 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --bg: 15 23 42;
+  --card: 30 41 59;
+  --accent: 59 130 246;
+  --muted: 100 116 139;
+}
+
+body {
+  background-color: rgb(var(--bg));
+}

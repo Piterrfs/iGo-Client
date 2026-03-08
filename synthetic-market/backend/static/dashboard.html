@@ -1,0 +1,393 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Synthetic Market Simulator</title>
+  <style>
+    * { box-sizing: border-box; }
+    body { font-family: system-ui, sans-serif; background: #0f172a; color: #e2e8f0; margin: 0; padding: 1.5rem; min-height: 100vh; }
+    h1 { font-size: 1.75rem; margin-bottom: 0.5rem; }
+    .subtitle { color: #94a3b8; margin-bottom: 2rem; }
+    section { background: rgba(30, 41, 59, 0.6); border: 1px solid rgba(71, 85, 105, 0.6); border-radius: 0.75rem; padding: 1.5rem; margin-bottom: 1.5rem; }
+    h2 { font-size: 1.125rem; margin-bottom: 1rem; color: #cbd5e1; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 1rem; }
+    .grid-wide { grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); }
+    label { display: block; }
+    label span { font-size: 0.875rem; color: #94a3b8; }
+    input, select { width: 100%; margin-top: 0.25rem; padding: 0.5rem 0.75rem; border-radius: 0.5rem; background: #0f172a; border: 1px solid #475569; color: #e2e8f0; }
+    select[multiple] { min-height: 5rem; }
+    .checkgroup { display: flex; flex-wrap: wrap; gap: 0.5rem 1rem; margin-top: 0.5rem; }
+    .checkgroup label { display: inline-flex; align-items: center; gap: 0.35rem; cursor: pointer; }
+    .checkgroup input { width: auto; margin: 0; }
+    button { padding: 0.625rem 1.25rem; border-radius: 0.5rem; background: #2563eb; color: white; border: none; font-weight: 500; cursor: pointer; }
+    button:hover { background: #3b82f6; }
+    button:disabled { opacity: 0.5; cursor: not-allowed; }
+    .error { color: #f87171; font-size: 0.875rem; margin-left: 1rem; }
+    .cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 1rem; margin-bottom: 0; }
+    .card { background: rgba(30, 41, 59, 0.6); border: 1px solid rgba(71, 85, 105, 0.6); border-radius: 0.75rem; padding: 1.25rem; }
+    .card p:first-child { font-size: 0.875rem; color: #94a3b8; margin: 0 0 0.25rem 0; }
+    .card p:last-child { font-size: 1.5rem; font-weight: 700; margin: 0; }
+    .chart { display: flex; align-items: flex-end; gap: 2px; height: 12rem; margin-top: 0.5rem; }
+    .bar { flex: 1; min-width: 2px; border-radius: 2px 2px 0 0; background: rgba(59, 130, 246, 0.8); transition: background 0.2s; }
+    .bar:hover { background: #3b82f6; }
+    .chart-labels { display: flex; justify-content: space-between; margin-top: 0.5rem; font-size: 0.75rem; color: #64748b; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.875rem; color: #cbd5e1; }
+    th, td { text-align: left; padding: 0.5rem 1rem; border-bottom: 1px solid rgba(71, 85, 105, 0.5); }
+    th { color: #94a3b8; }
+    .empty { text-align: center; padding: 3rem; color: #64748b; border: 1px dashed rgba(71, 85, 105, 0.5); border-radius: 0.75rem; }
+    .market-share { display: flex; flex-wrap: wrap; gap: 1rem; align-items: center; }
+    .market-share span { display: inline-flex; align-items: center; gap: 0.5rem; }
+    .dot { width: 0.75rem; height: 0.75rem; border-radius: 50%; }
+    .explanation { background: rgba(30, 41, 59, 0.8); border: 1px solid rgba(71, 85, 105, 0.6); border-radius: 0.75rem; padding: 1.25rem; margin-bottom: 1.5rem; line-height: 1.6; color: #cbd5e1; }
+    .explanation h2 { margin-top: 0; }
+    .toggle-row { display: flex; align-items: center; gap: 0.5rem; margin-bottom: 1rem; }
+    .toggle-row input { width: auto; }
+    .benchmark { background: rgba(30, 41, 59, 0.9); border: 1px solid rgba(71, 85, 105, 0.6); border-radius: 0.75rem; padding: 1.25rem; margin-bottom: 1.5rem; }
+    .benchmark .accuracy-bar { height: 1.5rem; border-radius: 0.5rem; background: #334155; overflow: hidden; margin: 0.5rem 0 1rem 0; }
+    .benchmark .accuracy-fill { height: 100%; background: linear-gradient(90deg, #2563eb, #22c55e); transition: width 0.3s; }
+    .benchmark .sources { font-size: 0.8rem; color: #64748b; margin-top: 1rem; }
+    .benchmark .sources ul { margin: 0.25rem 0 0 1rem; padding: 0; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Synthetic Market Simulator</h1>
+    <p class="subtitle">Defina perfil do cliente, produto, condições de contorno e rode a simulação. Após cada execução, leia a explicação do resultado.</p>
+  </header>
+
+  <section>
+    <h2>Perfil do cliente</h2>
+    <p style="font-size: 0.875rem; color: #94a3b8; margin-bottom: 1rem;">Faixas usadas para gerar os consumidores. Interesses e personalidades: deixe em branco para usar todas as opções.</p>
+    <div class="grid grid-wide">
+      <label><span>Idade mín.</span><input type="number" id="age_min" min="0" max="120" value="18"></label>
+      <label><span>Idade máx.</span><input type="number" id="age_max" min="0" max="120" value="70"></label>
+      <label><span>Renda mín. (R$)</span><input type="number" id="income_min" min="0" step="100" value="1200"></label>
+      <label><span>Renda máx. (R$)</span><input type="number" id="income_max" min="0" step="100" value="15000"></label>
+      <label><span>Despesas (% renda) mín.</span><input type="number" id="expense_ratio_min" min="0" max="1" step="0.05" value="0.4"></label>
+      <label><span>Despesas (% renda) máx.</span><input type="number" id="expense_ratio_max" min="0" max="1" step="0.05" value="0.75"></label>
+    </div>
+    <label style="margin-top: 1rem;"><span>Interesses (opcional; vazio = todos)</span>
+      <select id="interests" multiple>
+        <option value="technology">technology</option>
+        <option value="gaming">gaming</option>
+        <option value="fashion">fashion</option>
+        <option value="health">health</option>
+        <option value="travel">travel</option>
+        <option value="food">food</option>
+        <option value="sports">sports</option>
+        <option value="entertainment">entertainment</option>
+        <option value="finance">finance</option>
+        <option value="education">education</option>
+      </select>
+    </label>
+    <label style="margin-top: 0.75rem;"><span>Personalidades (opcional; vazio = todas)</span>
+      <div class="checkgroup" id="personalities">
+        <label><input type="checkbox" name="personality" value="impulsive"> Impulsivo</label>
+        <label><input type="checkbox" name="personality" value="cautious"> Cauteloso</label>
+        <label><input type="checkbox" name="personality" value="rational"> Racional</label>
+        <label><input type="checkbox" name="personality" value="brand_loyal"> Fiel à marca</label>
+        <label><input type="checkbox" name="personality" value="price_sensitive"> Sensível a preço</label>
+      </div>
+    </label>
+  </section>
+
+  <section>
+    <h2>Produto</h2>
+    <div class="toggle-row">
+      <input type="checkbox" id="use_custom_product">
+      <label for="use_custom_product" style="margin:0;">Usar produto customizado (se desmarcado, o sistema gera produto automático)</label>
+    </div>
+    <div id="product_fields" style="display: none;">
+      <div class="grid grid-wide">
+        <label><span>Nome</span><input type="text" id="product_name" placeholder="Ex: Smartphone X" value="Smartphone X"></label>
+        <label><span>Preço (R$)</span><input type="number" id="product_price" min="0.01" step="0.01" value="1200"></label>
+        <label><span>Categoria</span>
+          <select id="product_category">
+            <option value="technology">technology</option>
+            <option value="gaming">gaming</option>
+            <option value="fashion">fashion</option>
+            <option value="health">health</option>
+            <option value="travel">travel</option>
+            <option value="food">food</option>
+            <option value="sports">sports</option>
+            <option value="entertainment">entertainment</option>
+            <option value="electronics">electronics</option>
+          </select>
+        </label>
+        <label><span>Marca</span><input type="text" id="product_brand" placeholder="Ex: TechCo" value="TechCo"></label>
+        <label><span>Força marketing (0–1)</span><input type="number" id="product_marketing" min="0" max="1" step="0.1" value="0.7"></label>
+        <label><span>Qualidade (0–1)</span><input type="number" id="product_quality" min="0" max="1" step="0.1" value="0.8"></label>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <h2>Condições de contorno</h2>
+    <p style="font-size: 0.875rem; color: #94a3b8; margin-bottom: 1rem;">Probabilidades por dia e tamanho da rede social.</p>
+    <div class="grid grid-wide">
+      <label><span>Prob. ver anúncio (0–1)</span><input type="number" id="prob_see_ad" min="0" max="1" step="0.05" value="0.3"></label>
+      <label><span>Prob. ler avaliação (0–1)</span><input type="number" id="prob_read_review" min="0" max="1" step="0.05" value="0.1"></label>
+      <label><span>Prob. falar com amigo (0–1)</span><input type="number" id="prob_talk_friend" min="0" max="1" step="0.05" value="0.2"></label>
+      <label><span>Média de amigos</span><input type="number" id="avg_friends" min="0" max="500" value="10"></label>
+      <label><span>Média familiares</span><input type="number" id="avg_family" min="0" max="50" value="3"></label>
+      <label><span>Nº influenciadores</span><input type="number" id="num_influencers" min="0" max="100" value="5"></label>
+    </div>
+  </section>
+
+    <section>
+    <h2>Simulação</h2>
+    <div class="grid">
+      <label><span>Nº agentes</span><input type="number" id="num_agents" min="10" max="100000" value="1000"></label>
+      <label><span>Dias</span><input type="number" id="num_days" min="1" max="365" value="30"></label>
+      <label><span>Nº produtos (só se não usar produto customizado)</span><input type="number" id="num_products" min="1" max="100" value="1"></label>
+      <label><span>Seed (opcional)</span><input type="number" id="seed" value="42" placeholder="vazio = aleatório"></label>
+    </div>
+    <div style="margin-top: 1rem; display: flex; align-items: center; flex-wrap: wrap; gap: 0.5rem;">
+      <button id="btn_run">Rodar simulação</button>
+      <button type="button" id="btn_research_preset" style="background: #0d9488;">Reproduzir clientes com base em estudos reais</button>
+      <span id="error" class="error"></span>
+    </div>
+  </section>
+
+  <div id="results" style="display: none;">
+    <section id="section_explanation">
+      <h2>Explicação do resultado</h2>
+      <div class="explanation" id="explanation_text"></div>
+    </section>
+    <section id="section_benchmark">
+      <h2>Comparação com pesquisas reais de mercado</h2>
+      <p style="font-size: 0.875rem; color: #94a3b8; margin-bottom: 0.5rem;">O resultado da simulação é comparado a benchmarks de conversão, adoção e influência social reportados em estudos de mercado.</p>
+      <p style="margin: 0.5rem 0 0 0;"><strong>Taxa de acertividade estimada:</strong> <span id="accuracy_percent">—</span>%</p>
+      <div class="accuracy-bar" id="accuracy_bar"><div class="accuracy-fill" id="accuracy_fill" style="width: 0%;"></div></div>
+      <div class="explanation" id="benchmark_summary"></div>
+      <p class="sources" style="margin-top: 0.75rem;"><strong>Fontes dos benchmarks:</strong></p>
+      <ul class="sources" id="benchmark_sources"></ul>
+    </section>
+    <section id="section_paths">
+      <h2>Caminhos adotados</h2>
+      <p style="font-size: 0.875rem; color: #94a3b8; margin-bottom: 0.75rem;">Parâmetros e estudos usados para reproduzir clientes comparáveis a dados reais.</p>
+      <div class="explanation" id="paths_adopted_text"></div>
+    </section>
+    <section id="section_simple_explanation">
+      <h2>Explicação simples do resultado</h2>
+      <p style="font-size: 0.875rem; color: #94a3b8; margin-bottom: 0.75rem;">O que significa a assertividade em relação a clientes reais.</p>
+      <div class="explanation" id="simple_explanation_text"></div>
+    </section>
+    <section>
+      <div class="cards">
+        <div class="card"><p>Total de compras</p><p id="total_purchases">0</p></div>
+        <div class="card"><p>Taxa de adoção</p><p id="purchase_rate">0%</p></div>
+        <div class="card"><p>Configuração</p><p id="config_text">-</p></div>
+      </div>
+    </section>
+    <section id="section_curve">
+      <h2>Curva de adoção</h2>
+      <div class="chart" id="adoption_chart"></div>
+      <div class="chart-labels"><span>Dia 1</span><span id="chart_day_end">Dia 30</span></div>
+    </section>
+    <section id="section_share">
+      <h2>Market share</h2>
+      <div class="market-share" id="market_share"></div>
+    </section>
+    <section id="section_table">
+      <h2>Compras por dia (últimos 15)</h2>
+      <div style="overflow-x: auto;">
+        <table id="table_days">
+          <thead><tr><th>Dia</th><th>Total</th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+
+  <div id="empty" class="empty">
+    Defina perfil, produto (ou use o automático), condições de contorno e clique em "Rodar simulação". A explicação do resultado aparecerá após cada execução.
+  </div>
+
+  <script>
+    const API = '';
+    const btn = document.getElementById('btn_run');
+    const errorEl = document.getElementById('error');
+    const resultsEl = document.getElementById('results');
+    const emptyEl = document.getElementById('empty');
+    const useCustomProduct = document.getElementById('use_custom_product');
+    const productFields = document.getElementById('product_fields');
+
+    useCustomProduct.addEventListener('change', function() {
+      productFields.style.display = this.checked ? 'block' : 'none';
+    });
+
+    document.getElementById('btn_research_preset').addEventListener('click', async () => {
+      try {
+        const res = await fetch(API + '/research_preset');
+        const preset = await res.json();
+        if (!res.ok) throw new Error('Falha ao carregar preset.');
+        document.getElementById('age_min').value = preset.customer_profile.age_min;
+        document.getElementById('age_max').value = preset.customer_profile.age_max;
+        document.getElementById('income_min').value = preset.customer_profile.income_min;
+        document.getElementById('income_max').value = preset.customer_profile.income_max;
+        document.getElementById('expense_ratio_min').value = preset.customer_profile.expense_ratio_min;
+        document.getElementById('expense_ratio_max').value = preset.customer_profile.expense_ratio_max;
+        const interestsSel = document.getElementById('interests');
+        Array.from(interestsSel.options).forEach(o => o.selected = false);
+        document.querySelectorAll('input[name="personality"]').forEach(cb => cb.checked = false);
+        document.getElementById('prob_see_ad').value = preset.boundary.prob_see_ad;
+        document.getElementById('prob_read_review').value = preset.boundary.prob_read_review;
+        document.getElementById('prob_talk_friend').value = preset.boundary.prob_talk_friend;
+        document.getElementById('avg_friends').value = preset.boundary.avg_friends;
+        document.getElementById('avg_family').value = preset.boundary.avg_family;
+        document.getElementById('num_influencers').value = preset.boundary.num_influencers;
+        const p = preset.products[0];
+        document.getElementById('product_name').value = p.name;
+        document.getElementById('product_price').value = p.price;
+        document.getElementById('product_category').value = p.category;
+        document.getElementById('product_brand').value = p.brand || '';
+        document.getElementById('product_marketing').value = p.marketing_strength;
+        document.getElementById('product_quality').value = p.quality_score;
+        useCustomProduct.checked = true;
+        productFields.style.display = 'block';
+        document.getElementById('num_agents').value = preset.num_agents;
+        document.getElementById('num_days').value = preset.num_days;
+        document.getElementById('seed').value = preset.seed != null ? preset.seed : '';
+        errorEl.textContent = '';
+      } catch (e) {
+        errorEl.textContent = e.message || 'Erro ao carregar preset.';
+      }
+    });
+
+    function getSelectedInterests() {
+      const sel = document.getElementById('interests');
+      return Array.from(sel.selectedOptions).map(o => o.value);
+    }
+    function getSelectedPersonalities() {
+      return Array.from(document.querySelectorAll('input[name="personality"]:checked')).map(i => i.value);
+    }
+
+    btn.addEventListener('click', async () => {
+      errorEl.textContent = '';
+      btn.disabled = true;
+      const num_agents = parseInt(document.getElementById('num_agents').value, 10) || 1000;
+      const num_days = parseInt(document.getElementById('num_days').value, 10) || 30;
+      const num_products = parseInt(document.getElementById('num_products').value, 10) || 1;
+      const seedEl = document.getElementById('seed');
+      const seed = seedEl.value === '' ? null : parseInt(seedEl.value, 10);
+
+      const body = {
+        num_agents,
+        num_days,
+        num_products,
+        seed,
+        customer_profile: {
+          age_min: parseInt(document.getElementById('age_min').value, 10) || 18,
+          age_max: parseInt(document.getElementById('age_max').value, 10) || 70,
+          income_min: parseFloat(document.getElementById('income_min').value) || 1200,
+          income_max: parseFloat(document.getElementById('income_max').value) || 15000,
+          expense_ratio_min: parseFloat(document.getElementById('expense_ratio_min').value) || 0.4,
+          expense_ratio_max: parseFloat(document.getElementById('expense_ratio_max').value) || 0.75,
+          interests: getSelectedInterests(),
+          personalities: getSelectedPersonalities(),
+        },
+        boundary: {
+          prob_see_ad: parseFloat(document.getElementById('prob_see_ad').value) || 0.3,
+          prob_read_review: parseFloat(document.getElementById('prob_read_review').value) || 0.1,
+          prob_talk_friend: parseFloat(document.getElementById('prob_talk_friend').value) || 0.2,
+          avg_friends: parseInt(document.getElementById('avg_friends').value, 10) || 10,
+          avg_family: parseInt(document.getElementById('avg_family').value, 10) || 3,
+          num_influencers: parseInt(document.getElementById('num_influencers').value, 10) || 5,
+        },
+      };
+
+      if (useCustomProduct.checked) {
+        body.products = [{
+          name: document.getElementById('product_name').value.trim() || 'Produto',
+          price: parseFloat(document.getElementById('product_price').value) || 1000,
+          category: document.getElementById('product_category').value || 'electronics',
+          brand: document.getElementById('product_brand').value.trim() || '',
+          marketing_strength: parseFloat(document.getElementById('product_marketing').value) || 0.5,
+          quality_score: parseFloat(document.getElementById('product_quality').value) || 0.5,
+        }];
+      }
+
+      try {
+        const res = await fetch(API + '/simulate', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(body),
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.detail || res.statusText);
+        render(data);
+        resultsEl.style.display = 'block';
+        emptyEl.style.display = 'none';
+      } catch (e) {
+        errorEl.textContent = e.message || 'Erro ao rodar simulação';
+      } finally {
+        btn.disabled = false;
+      }
+    });
+
+    function render(data) {
+      const expl = document.getElementById('explanation_text');
+      expl.textContent = data.explanation || 'Sem explicação disponível.';
+
+      const bench = data.benchmark_comparison;
+      if (bench) {
+        document.getElementById('section_benchmark').style.display = 'block';
+        document.getElementById('accuracy_percent').textContent = bench.overall_accuracy_percent != null ? bench.overall_accuracy_percent : '—';
+        document.getElementById('accuracy_fill').style.width = (bench.overall_accuracy != null ? bench.overall_accuracy * 100 : 0) + '%';
+        document.getElementById('benchmark_summary').textContent = bench.summary || '';
+        const srcEl = document.getElementById('benchmark_sources');
+        if (bench.sources && bench.sources.length) {
+          srcEl.innerHTML = bench.sources.map(s => '<li>' + s + '</li>').join('');
+        } else {
+          srcEl.innerHTML = '';
+        }
+      } else {
+        document.getElementById('section_benchmark').style.display = 'none';
+      }
+
+      const pathsText = data.paths_adopted_text || (data.paths_adopted && data.paths_adopted.join('\n\n')) || '';
+      document.getElementById('paths_adopted_text').innerHTML = pathsText ? pathsText.split(/\n\n+/).map(p => '<p style="margin: 0.5rem 0;">' + p + '</p>').join('') : '<p style="color: #64748b;">Execute uma simulação para ver os caminhos adotados.</p>';
+      document.getElementById('simple_explanation_text').textContent = data.simple_explanation || 'Execute uma simulação (de preferência com "Reproduzir clientes com base em estudos reais") para ver a explicação.';
+
+      document.getElementById('total_purchases').textContent = data.total_purchases;
+      document.getElementById('purchase_rate').textContent = (data.purchase_rate * 100).toFixed(2) + '%';
+      document.getElementById('config_text').textContent = data.config.num_agents + ' agentes × ' + data.config.num_days + ' dias';
+
+      const curve = data.adoption_curve || [];
+      const maxAdopters = Math.max(...curve.map(d => d.total_adopters), 1);
+      const chart = document.getElementById('adoption_chart');
+      chart.innerHTML = curve.map(d => {
+        const h = (d.total_adopters / maxAdopters) * 100;
+        return '<div class="bar" style="height:' + Math.max(2, h) + '%" title="Dia ' + d.day + ': ' + d.total_adopters + '"></div>';
+      }).join('');
+      document.getElementById('chart_day_end').textContent = 'Dia ' + (data.config.num_days || 30);
+
+      const products = data.products || [];
+      const share = data.market_share || {};
+      const shareEl = document.getElementById('market_share');
+      if (products.length === 0) {
+        shareEl.innerHTML = '<span class="muted">Um único produto na simulação.</span>';
+      } else {
+        shareEl.innerHTML = products.map(p => {
+          const pc = ((share[p.id] || 0) * 100).toFixed(1);
+          const hue = (p.id * 60) % 360;
+          return '<span><span class="dot" style="background:hsl(' + hue + ',60%,50%)"></span>' + p.name + ' <small>' + pc + '%</small></span>';
+        }).join('');
+      }
+
+      const rows = (data.purchases_per_day || []).slice(-15);
+      const tbody = document.querySelector('#table_days tbody');
+      const headers = ['Dia', ...products.map(p => p.name), 'Total'];
+      const thead = document.querySelector('#table_days thead tr');
+      thead.innerHTML = headers.map(h => '<th>' + h + '</th>').join('');
+      tbody.innerHTML = rows.map(row => {
+        const total = Object.values(row.by_product || {}).reduce((a, b) => a + b, 0);
+        const cells = [row.day, ...products.map(p => (row.by_product && row.by_product[p.id]) || 0), total];
+        return '<tr>' + cells.map(c => '<td>' + c + '</td>').join('') + '</tr>';
+      }).join('');
+    }
+  </script>
+</body>
+</html>
