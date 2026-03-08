@@ -48,6 +48,19 @@
     .benchmark .accuracy-fill { height: 100%; background: linear-gradient(90deg, #2563eb, #22c55e); transition: width 0.3s; }
     .benchmark .sources { font-size: 0.8rem; color: #64748b; margin-top: 1rem; }
     .benchmark .sources ul { margin: 0.25rem 0 0 1rem; padding: 0; }
+    .help-box { background: rgba(30, 41, 59, 0.9); border: 1px solid rgba(71, 85, 105, 0.6); border-radius: 0.75rem; padding: 1rem 1.25rem; margin-bottom: 1.5rem; }
+    .help-box summary { cursor: pointer; font-weight: 600; color: #cbd5e1; }
+    .help-box summary:hover { color: #e2e8f0; }
+    .help-box .help-list { margin-top: 0.75rem; }
+    .help-box .help-list h4 { font-size: 0.9rem; color: #94a3b8; margin: 1rem 0 0.35rem 0; }
+    .help-box .help-list p { font-size: 0.85rem; color: #cbd5e1; margin: 0; line-height: 1.5; }
+    .field-hint { font-size: 0.75rem; color: #64748b; margin-top: 0.2rem; display: block; }
+    .term-help { display: inline; vertical-align: middle; margin-left: 0.2rem; }
+    .term-help summary { cursor: pointer; color: #64748b; font-size: 0.8rem; list-style: none; }
+    .term-help summary::-webkit-details-marker { display: none; }
+    .term-help summary::after { content: ' ▾ O que é?'; }
+    .term-help[open] summary::after { content: ' ▴ O que é?'; }
+    .term-help p { font-size: 0.8rem; color: #cbd5e1; margin: 0.35rem 0 0 0; padding: 0.5rem 0.75rem; background: rgba(15,23,42,0.7); border-radius: 0.5rem; line-height: 1.45; }
   </style>
 </head>
 <body>
@@ -56,18 +69,105 @@
     <p class="subtitle">Defina perfil do cliente, produto, condições de contorno e rode a simulação. Após cada execução, leia a explicação do resultado.</p>
   </header>
 
+  <section class="help-box">
+    <details>
+      <summary>📖 O que significa cada termo? Como escolher os valores?</summary>
+      <div class="help-list">
+        <h4>Perfil do cliente</h4>
+        <p><strong>Idade mín. / máx.</strong> — Idade dos consumidores simulados (em anos). Ex.: 25 e 55 para público economicamente ativo.</p>
+        <p><strong>Renda mín. / máx. (R$)</strong> — Faixa de renda mensal em reais. Defina conforme seu público (ex.: 2000–8000 para classe média).</p>
+        <p><strong>Despesas (% renda) mín. / máx.</strong> — Quanto da renda vai para despesas fixas (0,4 = 40%, 0,7 = 70%). Quanto maior, menos sobra para compras.</p>
+        <p><strong>Interesses</strong> — Categorias que o cliente curte (tecnologia, moda, etc.). Deixe nenhum selecionado para usar todas.</p>
+        <p><strong>Personalidades</strong> — Tipo de decisão: Impulsivo, Cauteloso, Racional, Fiel à marca, Sensível a preço. Deixe nenhum marcado para usar todas.</p>
+        <h4>Produto</h4>
+        <p><strong>Usar produto customizado</strong> — Marque para definir nome, preço, categoria, marca, força de marketing (0–1) e qualidade (0–1). Desmarque para o sistema gerar um produto automaticamente.</p>
+        <h4>Condições de contorno</h4>
+        <p><strong>Prob. ver anúncio (0–1)</strong> — Chance por dia de o cliente ver uma propaganda. Ex.: 0,3 = 30%. Use dados de alcance da sua campanha ou deixe o padrão.</p>
+        <p><strong>Prob. ler avaliação (0–1)</strong> — Chance por dia de ler avaliação do produto. Produtos mais caros costumam ter mais leitura (ex.: 0,05–0,15).</p>
+        <p><strong>Prob. falar com amigo (0–1)</strong> — Chance por dia de conversar com amigo sobre o produto (boca a boca). Produtos que geram comentário podem ter valor mais alto.</p>
+        <p><strong>Média de amigos</strong> — Quantos “amigos” cada cliente tem na rede (influência social). Estudos indicam algo em torno de 5–10 para círculo próximo.</p>
+        <p><strong>Média familiares</strong> — Quantos “familiares” na rede. Em geral 2–4.</p>
+        <p><strong>Nº influenciadores</strong> — Quantas pessoas na rede são “influenciadores” (mais gente segue ou escuta). Ex.: 3–5.</p>
+        <h4>Simulação</h4>
+        <p><strong>Nº agentes</strong> — Quantos consumidores simulados. Mais agentes = resultado mais estável, mas simulação mais lenta (ex.: 1000 para teste, 10000 para análise).</p>
+        <p><strong>Dias</strong> — Duração da simulação em dias. Ex.: 30 para lançamento curto, 90 ou 365 para tendências.</p>
+        <p><strong>Nº produtos</strong> — Só vale se você <em>não</em> marcar “Usar produto customizado”. Aí o sistema gera essa quantidade de produtos para competir.</p>
+        <p><strong>Seed (opcional)</strong> — Número que fixa a “sorte” da simulação. Mesmo seed + mesmos parâmetros = mesmo resultado. Deixe em branco para resultado diferente a cada vez.</p>
+        <p style="margin-top: 0.75rem;"><strong>Dica:</strong> Use o botão <strong>«Reproduzir clientes com base em estudos reais»</strong> para preencher tudo com valores calibrados em pesquisas de mercado.</p>
+      </div>
+    </details>
+    <details style="margin-top: 0.75rem;">
+      <summary>📊 De onde vêm Prob. anúncio, Prob. avaliação, Força marketing e Qualidade? Como obter na prática?</summary>
+      <div class="help-list">
+        <h4>Prob. ver anúncio (0–1)</h4>
+        <p><strong>O que é:</strong> Porção do seu público que, em média, vê pelo menos um anúncio seu por dia.</p>
+        <p><strong>Como obter:</strong></p>
+        <ul style="margin: 0.25rem 0 0 1rem; padding: 0; color: #cbd5e1;">
+          <li><strong>Se você já anuncia:</strong> use o <em>alcance diário</em> (reach) do Meta Ads, Google Ads ou da mídia. Ex.: “minha campanha alcança 30% do público-alvo por dia” → use <strong>0,3</strong>.</li>
+          <li><strong>Se ainda não anuncia:</strong> estime com base em orçamento e CPM (quantas pessoas veriam o anúncio por dia) ou use benchmarks do setor (ex.: 0,1–0,3 para mídia paga).</li>
+          <li>Valor 0 = ninguém vê; 1 = todo mundo vê todo dia (raro).</li>
+        </ul>
+        <h4>Prob. ler avaliação (0–1)</h4>
+        <p><strong>O que é:</strong> Chance por dia de o consumidor ler uma avaliação (review) do produto.</p>
+        <p><strong>Como obter:</strong></p>
+        <ul style="margin: 0.25rem 0 0 1rem; padding: 0; color: #cbd5e1;">
+          <li><strong>Site/e-commerce:</strong> veja no analytics qual % dos visitantes da página do produto rola até a seção de reviews ou clica em “avaliações”. Ex.: 10% dos visitantes leem reviews → use <strong>0,1</strong>.</li>
+          <li><strong>Pesquisa:</strong> pergunte “Com que frequência você lê avaliações antes de comprar?” e converta para chance por dia (ex.: “às vezes” ≈ 1–2x por semana → ~0,15 por dia).</li>
+          <li>Produtos mais caros ou técnicos costumam ter mais leitura de reviews (0,1–0,2); commodities, menos (0,05–0,1).</li>
+        </ul>
+        <h4>Força marketing (0–1)</h4>
+        <p><strong>O que é:</strong> Escala de 0 a 1 que representa o quanto a marca é “forte” em comunicação e presença em relação ao mercado (não é o orçamento em reais, e sim o efeito percebido).</p>
+        <p><strong>Como obter:</strong></p>
+        <ul style="margin: 0.25rem 0 0 1rem; padding: 0; color: #cbd5e1;">
+          <li><strong>Estimativa interna:</strong> 0 = quase nenhuma comunicação; 0,5 = marca conhecida, mas não dominante; 0,7–0,9 = marca muito presente (top of mind, campanhas fortes).</li>
+          <li><strong>Dados:</strong> use pesquisas de awareness (ex.: “% que conhece a marca” ou “consideração de compra”) e normalize para 0–1. Ex.: 70% de awareness em um mercado competitivo → ~0,7.</li>
+          <li>Pode ser um número único para o produto ou uma média entre canais (digital, TV, etc.).</li>
+        </ul>
+        <h4>Qualidade (0–1)</h4>
+        <p><strong>O que é:</strong> Nota de qualidade percebida ou objetiva do produto, em escala 0–1 (0 = péssimo, 1 = excelente).</p>
+        <p><strong>Como obter:</strong></p>
+        <ul style="margin: 0.25rem 0 0 1rem; padding: 0; color: #cbd5e1;">
+          <li><strong>Reviews:</strong> converta a nota média de avaliações para 0–1. Ex.: 4,2 de 5 estrelas → 4,2/5 = <strong>0,84</strong>. Ex.: 8,5 de 10 → 0,85.</li>
+          <li><strong>Testes de produto:</strong> se tiver nota de testes (ex.: revistas, portais), normalize para 0–1 (ex.: 85/100 → 0,85).</li>
+          <li><strong>Estimativa:</strong> se não tiver dado, use 0,5 como neutro; acima de 0,7 para produtos bem avaliados; abaixo de 0,5 para produtos com muitas reclamações.</li>
+        </ul>
+        <p style="margin-top: 0.75rem; color: #94a3b8;"><strong>Resumo rápido:</strong> Prob. anúncio e Prob. avaliação vêm de <em>alcance/analytics</em> ou pesquisas; Força marketing e Qualidade podem vir de <em>awareness e notas de reviews/testes</em>, ou de uma estimativa interna quando não houver dado.</p>
+      </div>
+    </details>
+  </section>
+
   <section>
     <h2>Perfil do cliente</h2>
-    <p style="font-size: 0.875rem; color: #94a3b8; margin-bottom: 1rem;">Faixas usadas para gerar os consumidores. Interesses e personalidades: deixe em branco para usar todas as opções.</p>
+    <p style="font-size: 0.875rem; color: #94a3b8; margin-bottom: 1rem;">Quem são os consumidores que você quer simular: faixa de idade, renda, despesas e preferências. Interesses e personalidades em branco = todos.</p>
     <div class="grid grid-wide">
-      <label><span>Idade mín.</span><input type="number" id="age_min" min="0" max="120" value="18"></label>
-      <label><span>Idade máx.</span><input type="number" id="age_max" min="0" max="120" value="70"></label>
-      <label><span>Renda mín. (R$)</span><input type="number" id="income_min" min="0" step="100" value="1200"></label>
-      <label><span>Renda máx. (R$)</span><input type="number" id="income_max" min="0" step="100" value="15000"></label>
-      <label><span>Despesas (% renda) mín.</span><input type="number" id="expense_ratio_min" min="0" max="1" step="0.05" value="0.4"></label>
-      <label><span>Despesas (% renda) máx.</span><input type="number" id="expense_ratio_max" min="0" max="1" step="0.05" value="0.75"></label>
+      <label>
+        <span>Idade mín. <details class="term-help"><summary></summary><p>Idade mínima dos consumidores simulados (em anos). Ex.: 18 ou 25 para público economicamente ativo.</p></details></span>
+        <span class="field-hint">Ex.: 18 ou 25</span><input type="number" id="age_min" min="0" max="120" value="18">
+      </label>
+      <label>
+        <span>Idade máx. <details class="term-help"><summary></summary><p>Idade máxima dos consumidores (em anos). Ex.: 70 ou 55.</p></details></span>
+        <span class="field-hint">Ex.: 70 ou 55</span><input type="number" id="age_max" min="0" max="120" value="70">
+      </label>
+      <label>
+        <span>Renda mín. (R$) <details class="term-help"><summary></summary><p>Renda mensal mínima em reais. Defina conforme seu público (ex.: 2000 para classe média).</p></details></span>
+        <span class="field-hint">Renda mensal mínima</span><input type="number" id="income_min" min="0" step="100" value="1200">
+      </label>
+      <label>
+        <span>Renda máx. (R$) <details class="term-help"><summary></summary><p>Renda mensal máxima em reais. Ex.: 8000 ou 15000.</p></details></span>
+        <span class="field-hint">Renda mensal máxima</span><input type="number" id="income_max" min="0" step="100" value="15000">
+      </label>
+      <label>
+        <span>Despesas (% renda) mín. <details class="term-help"><summary></summary><p>Mínimo da faixa de % da renda que vai para despesas fixas. 0,4 = 40%. Quanto maior, menos sobra para compras.</p></details></span>
+        <span class="field-hint">Ex.: 0,4 = 40%</span><input type="number" id="expense_ratio_min" min="0" max="1" step="0.05" value="0.4">
+      </label>
+      <label>
+        <span>Despesas (% renda) máx. <details class="term-help"><summary></summary><p>Máximo da faixa de % da renda em despesas. 0,75 = 75%.</p></details></span>
+        <span class="field-hint">Ex.: 0,75 = 75%</span><input type="number" id="expense_ratio_max" min="0" max="1" step="0.05" value="0.75">
+      </label>
     </div>
-    <label style="margin-top: 1rem;"><span>Interesses (opcional; vazio = todos)</span>
+    <label style="margin-top: 1rem;">
+      <span>Interesses (opcional; vazio = todos) <details class="term-help"><summary></summary><p>Categorias que o cliente curte (tecnologia, moda, etc.). Deixe nenhum selecionado para usar todas as categorias.</p></details></span>
+      <span class="field-hint">Selecione categorias ou deixe nenhuma para misturar todas.</span>
       <select id="interests" multiple>
         <option value="technology">technology</option>
         <option value="gaming">gaming</option>
@@ -81,7 +181,9 @@
         <option value="education">education</option>
       </select>
     </label>
-    <label style="margin-top: 0.75rem;"><span>Personalidades (opcional; vazio = todas)</span>
+    <label style="margin-top: 0.75rem;">
+      <span>Personalidades (opcional; vazio = todas) <details class="term-help"><summary></summary><p>Tipo de decisão de compra: Impulsivo, Cauteloso, Racional, Fiel à marca, Sensível a preço. Deixe nenhum marcado para usar todas.</p></details></span>
+      <span class="field-hint">Marque só as que quiser ou deixe todas desmarcadas.</span>
       <div class="checkgroup" id="personalities">
         <label><input type="checkbox" name="personality" value="impulsive"> Impulsivo</label>
         <label><input type="checkbox" name="personality" value="cautious"> Cauteloso</label>
@@ -94,15 +196,16 @@
 
   <section>
     <h2>Produto</h2>
+    <p style="font-size: 0.875rem; color: #94a3b8; margin-bottom: 0.5rem;">O que está à venda na simulação. Marque a opção abaixo para definir manualmente; senão o sistema cria um produto genérico.</p>
     <div class="toggle-row">
       <input type="checkbox" id="use_custom_product">
-      <label for="use_custom_product" style="margin:0;">Usar produto customizado (se desmarcado, o sistema gera produto automático)</label>
+      <label for="use_custom_product" style="margin:0;">Usar produto customizado (se desmarcado, o sistema gera produto automático) <details class="term-help"><summary></summary><p>Marque para definir nome, preço, categoria, marca, força de marketing e qualidade. Desmarque para o sistema gerar um ou mais produtos automaticamente (use “Nº produtos” na seção Simulação).</p></details></label>
     </div>
     <div id="product_fields" style="display: none;">
       <div class="grid grid-wide">
-        <label><span>Nome</span><input type="text" id="product_name" placeholder="Ex: Smartphone X" value="Smartphone X"></label>
-        <label><span>Preço (R$)</span><input type="number" id="product_price" min="0.01" step="0.01" value="1200"></label>
-        <label><span>Categoria</span>
+        <label><span>Nome <details class="term-help"><summary></summary><p>Nome do produto na simulação (ex.: Smartphone X).</p></details></span><input type="text" id="product_name" placeholder="Ex: Smartphone X" value="Smartphone X"></label>
+        <label><span>Preço (R$) <details class="term-help"><summary></summary><p>Preço de venda em reais. Afeta se o cliente “consegue” comprar (orçamento) e a sensibilidade ao preço.</p></details></span><input type="number" id="product_price" min="0.01" step="0.01" value="1200"></label>
+        <label><span>Categoria <details class="term-help"><summary></summary><p>Categoria do produto. Quem tem esse interesse no perfil tende a ter maior probabilidade de compra.</p></details></span>
           <select id="product_category">
             <option value="technology">technology</option>
             <option value="gaming">gaming</option>
@@ -115,33 +218,64 @@
             <option value="electronics">electronics</option>
           </select>
         </label>
-        <label><span>Marca</span><input type="text" id="product_brand" placeholder="Ex: TechCo" value="TechCo"></label>
-        <label><span>Força marketing (0–1)</span><input type="number" id="product_marketing" min="0" max="1" step="0.1" value="0.7"></label>
-        <label><span>Qualidade (0–1)</span><input type="number" id="product_quality" min="0" max="1" step="0.1" value="0.8"></label>
+        <label><span>Marca <details class="term-help"><summary></summary><p>Nome da marca. Usado na simulação para identificação; personalidade “Fiel à marca” pode ser mais sensível.</p></details></span><input type="text" id="product_brand" placeholder="Ex: TechCo" value="TechCo"></label>
+        <label><span>Força marketing (0–1) <details class="term-help"><summary></summary><p>Quão forte é a comunicação da marca (0 = nenhuma, 1 = muito forte). Como obter: alcance diário da campanha ou pesquisas de awareness; 0,7 = marca muito presente.</p></details></span><input type="number" id="product_marketing" min="0" max="1" step="0.1" value="0.7"></label>
+        <label><span>Qualidade (0–1) <details class="term-help"><summary></summary><p>Nota de qualidade do produto (0 = péssimo, 1 = excelente). Como obter: média de reviews em estrelas ÷ 5 (ex.: 4,2/5 = 0,84) ou testes de produto normalizados.</p></details></span><input type="number" id="product_quality" min="0" max="1" step="0.1" value="0.8"></label>
       </div>
     </div>
   </section>
 
   <section>
     <h2>Condições de contorno</h2>
-    <p style="font-size: 0.875rem; color: #94a3b8; margin-bottom: 1rem;">Probabilidades por dia e tamanho da rede social.</p>
+    <p style="font-size: 0.875rem; color: #94a3b8; margin-bottom: 1rem;">Chance por dia de cada tipo de contato (propaganda, avaliação, conversa com amigo) e tamanho da rede social. Valores entre 0 e 1 = probabilidade (ex.: 0,3 = 30% por dia).</p>
     <div class="grid grid-wide">
-      <label><span>Prob. ver anúncio (0–1)</span><input type="number" id="prob_see_ad" min="0" max="1" step="0.05" value="0.3"></label>
-      <label><span>Prob. ler avaliação (0–1)</span><input type="number" id="prob_read_review" min="0" max="1" step="0.05" value="0.1"></label>
-      <label><span>Prob. falar com amigo (0–1)</span><input type="number" id="prob_talk_friend" min="0" max="1" step="0.05" value="0.2"></label>
-      <label><span>Média de amigos</span><input type="number" id="avg_friends" min="0" max="500" value="10"></label>
-      <label><span>Média familiares</span><input type="number" id="avg_family" min="0" max="50" value="3"></label>
-      <label><span>Nº influenciadores</span><input type="number" id="num_influencers" min="0" max="100" value="5"></label>
+      <label>
+        <span>Prob. ver anúncio (0–1) <details class="term-help"><summary></summary><p>Chance por dia de o cliente ver uma propaganda. 0,3 = 30%. Como obter: alcance diário (reach) do Meta/Google Ads; ex.: campanha alcança 30% do público/dia → 0,3.</p></details></span>
+        <span class="field-hint">Ex.: 0,3 = 30% chance/dia</span><input type="number" id="prob_see_ad" min="0" max="1" step="0.05" value="0.3">
+      </label>
+      <label>
+        <span>Prob. ler avaliação (0–1) <details class="term-help"><summary></summary><p>Chance por dia de ler uma avaliação do produto. Como obter: % de visitantes da página do produto que rolam até reviews (analytics); 10% → 0,1. Produtos caros costumam 0,1–0,2.</p></details></span>
+        <span class="field-hint">Ex.: 0,1 = 10% chance/dia</span><input type="number" id="prob_read_review" min="0" max="1" step="0.05" value="0.1">
+      </label>
+      <label>
+        <span>Prob. falar com amigo (0–1) <details class="term-help"><summary></summary><p>Chance por dia de conversar com amigo sobre o produto (boca a boca). Produtos que geram comentário podem ter valor mais alto (ex.: 0,2).</p></details></span>
+        <span class="field-hint">Boca a boca; ex.: 0,2</span><input type="number" id="prob_talk_friend" min="0" max="1" step="0.05" value="0.2">
+      </label>
+      <label>
+        <span>Média de amigos <details class="term-help"><summary></summary><p>Quantos “amigos” cada cliente tem na rede (influência social). Estudos indicam 5–10 para círculo próximo.</p></details></span>
+        <span class="field-hint">Ex.: 6 a 10</span><input type="number" id="avg_friends" min="0" max="500" value="10">
+      </label>
+      <label>
+        <span>Média familiares <details class="term-help"><summary></summary><p>Quantos “familiares” na rede. Em geral 2–4. Influência familiar pode ser diferente da dos amigos.</p></details></span>
+        <span class="field-hint">Ex.: 2 a 4</span><input type="number" id="avg_family" min="0" max="50" value="3">
+      </label>
+      <label>
+        <span>Nº influenciadores <details class="term-help"><summary></summary><p>Quantas pessoas na rede são “influenciadores” (mais gente segue ou escuta). Ex.: 3–5.</p></details></span>
+        <span class="field-hint">Ex.: 3 a 5</span><input type="number" id="num_influencers" min="0" max="100" value="5">
+      </label>
     </div>
   </section>
 
     <section>
     <h2>Simulação</h2>
+    <p style="font-size: 0.875rem; color: #94a3b8; margin-bottom: 1rem;">Quantos consumidores simular, por quantos dias, e se quer resultado reproduzível (seed).</p>
     <div class="grid">
-      <label><span>Nº agentes</span><input type="number" id="num_agents" min="10" max="100000" value="1000"></label>
-      <label><span>Dias</span><input type="number" id="num_days" min="1" max="365" value="30"></label>
-      <label><span>Nº produtos (só se não usar produto customizado)</span><input type="number" id="num_products" min="1" max="100" value="1"></label>
-      <label><span>Seed (opcional)</span><input type="number" id="seed" value="42" placeholder="vazio = aleatório"></label>
+      <label>
+        <span>Nº agentes <details class="term-help"><summary></summary><p>Quantos consumidores simulados. Mais agentes = resultado mais estável; 1000 para teste, 10000+ para análise.</p></details></span>
+        <span class="field-hint">Ex.: 1000 para teste</span><input type="number" id="num_agents" min="10" max="100000" value="1000">
+      </label>
+      <label>
+        <span>Dias <details class="term-help"><summary></summary><p>Duração da simulação em dias. Ex.: 30 para lançamento curto, 90 ou 365 para tendências.</p></details></span>
+        <span class="field-hint">Ex.: 30 ou 90</span><input type="number" id="num_days" min="1" max="365" value="30">
+      </label>
+      <label>
+        <span>Nº produtos (só se não usar produto customizado) <details class="term-help"><summary></summary><p>Quantos produtos o sistema gera para competir. Só vale quando “Usar produto customizado” está desmarcado.</p></details></span>
+        <span class="field-hint">Ignorado se marcar produto customizado</span><input type="number" id="num_products" min="1" max="100" value="1">
+      </label>
+      <label>
+        <span>Seed (opcional) <details class="term-help"><summary></summary><p>Número que fixa a “sorte” da simulação. Mesmo seed + mesmos parâmetros = mesmo resultado. Deixe vazio para resultado diferente a cada execução.</p></details></span>
+        <span class="field-hint">Mesmo número = mesmo resultado</span><input type="number" id="seed" value="42" placeholder="vazio = aleatório">
+      </label>
     </div>
     <div style="margin-top: 1rem; display: flex; align-items: center; flex-wrap: wrap; gap: 0.5rem;">
       <button id="btn_run">Rodar simulação</button>
